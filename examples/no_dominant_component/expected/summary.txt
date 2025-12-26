@@ -1,0 +1,29 @@
+BATool Verification Summary
+Verdict: VERIFIED
+Run ID: run-nodominant-001
+Input Digest (sha256, KEYSORT_UTF8): a0bf3591c011f30f31139b2a2c5b9f23bfe2cf5d9bb7dd57f3f2e3a498296bbd
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 4 steps
+- integrity: OK (contract_ok=true)
+
+Reasons:
+- none
+
+Non-claims:
+- dominant_time_component: no dominant fraction
+
+Obligations Violated:
+- none
+
+Data Quality:
+- events_total: 16
+- step_start: 4
+- step_end: 4
+- allreduce_pairs: 2
+- checkpoint_pairs: 1
+- duplicates_detected: false
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+

@@ -6,7 +6,7 @@ Strict Mode: false
 
 Claims:
 - useful_compute_floor: 2 steps
-- integrity: OK (contract_ok=true)
+- integrity: OK (contract_ok=false)
 
 Reasons:
 - undecidable: missing_end_event

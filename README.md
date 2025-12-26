@@ -41,12 +41,15 @@ batool verify --input ./examples/ok_run/events.jsonl --out /tmp/certificate.json
 - `UNDECIDABLE`: missing data or ambiguity (for example missing END events or clock skew beyond tolerance).
 - `REJECT`: schema violations, inconsistent run_id, duplicate event_id, tamper mismatch, or strict-mode failures.
 
+Exit codes: `0` VERIFIED, `1` UNDECIDABLE, `2` REJECT.
+
 ## Claims vs non-claims
 
 - Claims are explicitly supported by the observed data under this tool's validation rules.
 - Non-claims explain what could not be supported, and why.
 
-This tool does **not** infer causality. It prefers `UNDECIDABLE` / `REJECT` over guessing.
+This tool does **not** infer causality. It performs telemetry-visible checks and heuristic aggregation only.
+It prefers `UNDECIDABLE` / `REJECT` over guessing.
 
 ## Strict mode
 
@@ -77,6 +80,12 @@ statistical guarantees or cryptographic integrity models described in the follow
 - TLUC: <https://doi.org/10.5281/zenodo.18051330>
 - SDC: <https://doi.org/10.5281/zenodo.18050287>
 - MCCBE: <https://doi.org/10.5281/zenodo.18057956>
+
+Not implemented (examples):
+
+- confidence sequences or coverage-in-time proofs
+- cryptographic authenticity or secure log signatures
+- power/cooling estimators or hardware trust anchors
 
 ## Documentation
 

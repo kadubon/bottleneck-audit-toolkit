@@ -25,7 +25,7 @@
       "type": "dominant_time_component"
     },
     {
-      "contract_ok": true,
+      "contract_ok": false,
       "status": "OK",
       "type": "integrity"
     }

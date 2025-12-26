@@ -1,0 +1,78 @@
+{
+  "claims": [
+    {
+      "evidence": {
+        "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+        "observed_step_end_count": 4
+      },
+      "type": "useful_compute_floor",
+      "unit": "steps",
+      "value": 4
+    },
+    {
+      "contract_ok": true,
+      "status": "OK",
+      "type": "integrity"
+    }
+  ],
+  "data_quality": {
+    "clock_skew_flags": 0,
+    "counts": {
+      "ALLREDUCE_END": 2,
+      "ALLREDUCE_START": 2,
+      "CHECKPOINT_END": 1,
+      "CHECKPOINT_START": 1,
+      "RUN_END": 1,
+      "RUN_START": 1,
+      "STEP_END": 4,
+      "STEP_START": 4,
+      "events_total": 16
+    },
+    "duplicates_detected": false,
+    "step_end_missing_rate": 0.0
+  },
+  "extensions": {},
+  "input_digest": {
+    "alg": "sha256",
+    "canonicalization": "KEYSORT_UTF8",
+    "value": "a0bf3591c011f30f31139b2a2c5b9f23bfe2cf5d9bb7dd57f3f2e3a498296bbd"
+  },
+  "non_claims": [
+    {
+      "reason": "no dominant fraction",
+      "topic": "dominant_time_component"
+    }
+  ],
+  "obligations": {
+    "satisfied": [
+      "schema_valid",
+      "schema_version_supported",
+      "payload_valid",
+      "run_id_consistent",
+      "event_id_unique",
+      "seq_strictly_increasing",
+      "clock_monotonic_with_tolerance",
+      "pairing_complete",
+      "tamper_checks_passed"
+    ],
+    "violated": []
+  },
+  "run_id": "run-nodominant-001",
+  "schema_version": "1.0.0",
+  "strict_mode": false,
+  "timing": {
+    "allreduce_total_ms": 200,
+    "checkpoint_total_ms": 300,
+    "known_total_ms": 900,
+    "step_total_ms": 400
+  },
+  "tool": {
+    "name": "batool",
+    "version": "0.1.0"
+  },
+  "verdict": "VERIFIED",
+  "verdict_reasons": {
+    "reject": [],
+    "undecidable": []
+  }
+}

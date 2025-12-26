@@ -129,9 +129,14 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
             )
         )
     else:
-        time_component_undecidable = True
         reason = time_component.reason or "insufficient data"
         non_claims.append({"topic": "dominant_time_component", "reason": reason})
+        if time_component.reason == "insufficient paired durations":
+            time_component_undecidable = True
+        elif time_component.reason == "no dominant fraction":
+            time_component_undecidable = False
+        else:
+            time_component_undecidable = True
 
     _add_missing_pair_non_claims(validation.missing_pairs, non_claims)
 
@@ -160,7 +165,8 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
         else:
             verdict = "UNDECIDABLE"
 
-    claims.append(_claim_integrity(integrity_status, verdict != "REJECT"))
+    contract_ok = len(validation.obligations_violated) == 0
+    claims.append(_claim_integrity(integrity_status, contract_ok))
 
     verdict_undecidable = undecidable_reasons if verdict != "REJECT" else []
 

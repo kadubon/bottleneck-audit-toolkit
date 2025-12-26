@@ -4,6 +4,18 @@ BATool emits a deterministic JSON certificate (`certificate.json`) and a determi
 
 The certificate is intentionally **fail-closed**: it prefers `UNDECIDABLE` or `REJECT` over guessing, and it separates **claims** from **non-claims**.
 
+## Verdict semantics
+
+- `VERIFIED`: no reject/undecidable triggers, and at least one claim is produced.
+- `UNDECIDABLE`: evidence is missing or ambiguous; the verifier refuses to guess.
+- `REJECT`: hard contract violations prevent certification.
+
+## Exit codes
+
+- `0`: VERIFIED
+- `1`: UNDECIDABLE
+- `2`: REJECT
+
 ## Top-level fields (certificate.json)
 
 - `schema_version` (string)
@@ -34,16 +46,30 @@ The certificate is intentionally **fail-closed**: it prefers `UNDECIDABLE` or `R
 
 - `claims` (array)
   Machine-readable supported claims (may be empty). Claims are only meaningful in combination with `verdict`.
-  Current claim types include:
+
+  Current claim types:
   - `useful_compute_floor` (steps). Evidence is based on observed `STEP_END` count only and does **not** prove training correctness.
   - `dominant_time_component` (labels such as `ALLREDUCE_DOMINANT`, `CHECKPOINT_DOMINANT`).
   - `integrity` (e.g. `OK` / `ALERT`, plus `contract_ok`).
 
   Evidence strength for `dominant_time_component` is derived from the number of paired events, not from statistical tail bounds.
 
+  The integrity claim field `contract_ok` is true only when all contract obligations are satisfied.
+
 - `non_claims` (array)
   Explicit statements of what is *not* supported, as objects like:
   `{ "topic": "...", "reason": "..." }`.
+
+  Current `non_claims.topic` values include:
+  - `dominant_time_component`
+  - `useful_compute_floor`
+  - `step_completeness`
+  - `step_pairing`
+  - `checkpoint_pairing`
+  - `allreduce_pairing`
+  - `usefulness_under_integrity_alert`
+  - `verdict_undecidable`
+  - `verifier_reject`
 
 - `diagnostics` (object, optional)
   Informational details emitted when `verdict=REJECT`. These values are **not claims** and must not be treated as certified.

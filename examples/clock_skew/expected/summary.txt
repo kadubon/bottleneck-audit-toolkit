@@ -7,7 +7,7 @@ Strict Mode: false
 Claims:
 - useful_compute_floor: 1 steps
 - dominant_time_component: ALLREDUCE_DOMINANT (evidence=low)
-- integrity: OK (contract_ok=true)
+- integrity: OK (contract_ok=false)
 
 Reasons:
 - undecidable: clock_skew_exceeds_tolerance event_id=cs-003

@@ -10,7 +10,7 @@
       "value": 2
     },
     {
-      "contract_ok": true,
+      "contract_ok": false,
       "status": "OK",
       "type": "integrity"
     }
