@@ -8,9 +8,15 @@ Claims:
 - useful_compute_floor: 2 steps
 - integrity: OK (contract_ok=true)
 
+Reasons:
+- undecidable: missing_end_event
+- undecidable: insufficient_data_for_time_component
+
 Non-claims:
-- dominant_bottleneck: insufficient paired durations
+- dominant_time_component: insufficient paired durations
 - checkpoint_pairing: missing CHECKPOINT_END for 1 checkpoint(s)
+- verdict_undecidable: missing_end_event
+- verdict_undecidable: insufficient_data_for_time_component
 
 Obligations Violated:
 - pairing_complete

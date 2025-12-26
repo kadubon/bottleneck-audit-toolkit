@@ -1,19 +1,5 @@
 {
-  "claims": [
-    {
-      "evidence": {
-        "step_end_count": 1
-      },
-      "type": "useful_compute_floor",
-      "unit": "steps",
-      "value": 1
-    },
-    {
-      "contract_ok": false,
-      "status": "OK",
-      "type": "integrity"
-    }
-  ],
+  "claims": [],
   "data_quality": {
     "clock_skew_flags": 0,
     "counts": {
@@ -27,6 +13,26 @@
     "duplicates_detected": false,
     "step_end_missing_rate": 0.0
   },
+  "diagnostics": {
+    "claims": [
+      {
+        "evidence": {
+          "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+          "observed_step_end_count": 1
+        },
+        "type": "useful_compute_floor",
+        "unit": "steps",
+        "value": 1
+      },
+      {
+        "contract_ok": false,
+        "status": "OK",
+        "type": "integrity"
+      }
+    ],
+    "note": "Informational only; verification rejected."
+  },
+  "extensions": {},
   "input_digest": {
     "alg": "sha256",
     "canonicalization": "KEYSORT_UTF8",
@@ -35,10 +41,10 @@
   "non_claims": [
     {
       "reason": "insufficient paired durations",
-      "topic": "dominant_bottleneck"
+      "topic": "dominant_time_component"
     },
     {
-      "reason": "verification failed; claims are not binding",
+      "reason": "verification rejected; diagnostics are informational only",
       "topic": "verifier_reject"
     }
   ],
@@ -46,6 +52,7 @@
     "satisfied": [
       "schema_valid",
       "schema_version_supported",
+      "payload_valid",
       "run_id_consistent",
       "event_id_unique",
       "seq_strictly_increasing",
@@ -74,8 +81,6 @@
     "reject": [
       "digest_claim_mismatch:tp-003"
     ],
-    "undecidable": [
-      "insufficient_data_for_bottleneck"
-    ]
+    "undecidable": []
   }
 }

@@ -12,7 +12,7 @@ python -m venv .venv
 2) Install the verifier
 
 ```bash
-pip install -e ./verifier
+pip install -e ./verifier[dev]
 ```
 
 3) Run verification

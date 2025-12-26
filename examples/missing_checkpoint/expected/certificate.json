@@ -2,7 +2,8 @@
   "claims": [
     {
       "evidence": {
-        "step_end_count": 2
+        "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+        "observed_step_end_count": 2
       },
       "type": "useful_compute_floor",
       "unit": "steps",
@@ -27,6 +28,7 @@
     "duplicates_detected": false,
     "step_end_missing_rate": 0.0
   },
+  "extensions": {},
   "input_digest": {
     "alg": "sha256",
     "canonicalization": "KEYSORT_UTF8",
@@ -35,17 +37,26 @@
   "non_claims": [
     {
       "reason": "insufficient paired durations",
-      "topic": "dominant_bottleneck"
+      "topic": "dominant_time_component"
     },
     {
       "reason": "missing CHECKPOINT_END for 1 checkpoint(s)",
       "topic": "checkpoint_pairing"
+    },
+    {
+      "reason": "missing_end_event",
+      "topic": "verdict_undecidable"
+    },
+    {
+      "reason": "insufficient_data_for_time_component",
+      "topic": "verdict_undecidable"
     }
   ],
   "obligations": {
     "satisfied": [
       "schema_valid",
       "schema_version_supported",
+      "payload_valid",
       "run_id_consistent",
       "event_id_unique",
       "seq_strictly_increasing",
@@ -74,7 +85,7 @@
     "reject": [],
     "undecidable": [
       "missing_end_event",
-      "insufficient_data_for_bottleneck"
+      "insufficient_data_for_time_component"
     ]
   }
 }

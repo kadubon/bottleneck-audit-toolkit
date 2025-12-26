@@ -5,12 +5,14 @@ Input Digest (sha256, KEYSORT_UTF8): 0318f9e3cf8789f17a9c725bd51a9095e25c395204d
 Strict Mode: false
 
 Claims:
-- useful_compute_floor: 1 steps
-- integrity: OK (contract_ok=false)
+- none
+
+Reasons:
+- reject: duplicate_event_id:dup-002
 
 Non-claims:
-- dominant_bottleneck: insufficient paired durations
-- verifier_reject: verification failed; claims are not binding
+- dominant_time_component: insufficient paired durations
+- verifier_reject: verification rejected; diagnostics are informational only
 
 Obligations Violated:
 - event_id_unique

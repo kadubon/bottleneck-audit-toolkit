@@ -1,5 +1,11 @@
 # Bottleneck Audit Toolkit (BATool)
 
+## DISCLAIMER / NO SUPPORT / NO WARRANTY / NO LIABILITY
+
+BATool is a research and audit tool. It is **not** a security boundary, safety guarantee, or compliance system.
+Use is entirely at your own risk. The authors and contributors accept **no warranty, no liability, and no support obligations**.
+Issues, PRs, and inquiries may be ignored or left unanswered.
+
 BATool is an **offline, fail-closed verifier** for **JSONL event logs**. It emits:
 
 - a deterministic, machine-readable **certificate** (JSON), and
@@ -9,14 +15,8 @@ while separating **claims** (supported by the observed log) from **non-claims** 
 
 ## License
 
-- Code and tooling: **Apache-2.0** (see `LICENSE`)
-- TeX sources under `paper/`: **CC-BY-4.0** (see file headers)
-
-## Support policy (no support)
-
-This is a research / audit tool provided **"AS IS"**. **No support is provided.**
-There are no integration commitments, environment-specific guidance, troubleshooting, SLAs, or maintenance obligations.
-Use at your own risk.
+- Code and tooling: **Apache-2.0** (see `LICENSE` and `NOTICE`)
+- TeX sources under `paper/`: **CC-BY-4.0** (see `paper/LICENSE` and file headers)
 
 ## Quickstart (uv)
 
@@ -62,12 +62,23 @@ Input Digest (sha256, KEYSORT_UTF8): 7f2b...
 
 Claims:
 - useful_compute_floor: 5 steps
-- dominant_bottleneck: ALLREDUCE_TAIL (evidence=high)
+- dominant_time_component: ALLREDUCE_DOMINANT (evidence=high)
 - integrity: OK (contract_ok=true)
 
 Non-claims:
 - none
 ```
+
+## Reference theory (DOIs)
+
+BATool implements a **reduced log-checking protocol** and a **minimal certificate format**. It does **not** implement the full
+statistical guarantees or cryptographic integrity models described in the following references.
+
+- TLUC: <https://doi.org/10.5281/zenodo.18051330>
+- SDC: <https://doi.org/10.5281/zenodo.18050287>
+- MCCBE: <https://doi.org/10.5281/zenodo.18057956>
+
+## Documentation
 
 See `docs/` for:
 

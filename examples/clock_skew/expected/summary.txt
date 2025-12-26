@@ -6,11 +6,14 @@ Strict Mode: false
 
 Claims:
 - useful_compute_floor: 1 steps
-- dominant_bottleneck: ALLREDUCE_TAIL (evidence=low)
+- dominant_time_component: ALLREDUCE_DOMINANT (evidence=low)
 - integrity: OK (contract_ok=true)
 
+Reasons:
+- undecidable: clock_skew_exceeds_tolerance event_id=cs-003
+
 Non-claims:
-- none
+- verdict_undecidable: clock_skew_exceeds_tolerance event_id=cs-003
 
 Obligations Violated:
 - clock_monotonic_with_tolerance

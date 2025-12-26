@@ -2,7 +2,8 @@
   "claims": [
     {
       "evidence": {
-        "step_end_count": 3
+        "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+        "observed_step_end_count": 3
       },
       "type": "useful_compute_floor",
       "unit": "steps",
@@ -13,14 +14,15 @@
         "allreduce_fraction": 0.961538,
         "checkpoint_fraction": 0.0,
         "known_total_ms": 936,
+        "note": "Evidence strength is derived from paired event counts.",
         "paired_counts": {
           "allreduce": 10,
           "checkpoint": 0
         }
       },
       "evidence_strength": "high",
-      "label": "ALLREDUCE_TAIL",
-      "type": "dominant_bottleneck"
+      "label": "ALLREDUCE_DOMINANT",
+      "type": "dominant_time_component"
     },
     {
       "contract_ok": true,
@@ -43,6 +45,7 @@
     "duplicates_detected": false,
     "step_end_missing_rate": 0.0
   },
+  "extensions": {},
   "input_digest": {
     "alg": "sha256",
     "canonicalization": "KEYSORT_UTF8",
@@ -58,6 +61,7 @@
     "satisfied": [
       "schema_valid",
       "schema_version_supported",
+      "payload_valid",
       "run_id_consistent",
       "event_id_unique",
       "seq_strictly_increasing",

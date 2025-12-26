@@ -5,12 +5,14 @@ Input Digest (sha256, KEYSORT_UTF8): e130f784f3fe9542dbe135172b1f051b9363f1f036f
 Strict Mode: false
 
 Claims:
-- useful_compute_floor: 1 steps
-- integrity: OK (contract_ok=false)
+- none
+
+Reasons:
+- reject: digest_claim_mismatch:tp-003
 
 Non-claims:
-- dominant_bottleneck: insufficient paired durations
-- verifier_reject: verification failed; claims are not binding
+- dominant_time_component: insufficient paired durations
+- verifier_reject: verification rejected; diagnostics are informational only
 
 Obligations Violated:
 - tamper_checks_passed

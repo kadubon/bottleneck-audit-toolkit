@@ -35,13 +35,21 @@ The certificate is intentionally **fail-closed**: it prefers `UNDECIDABLE` or `R
 - `claims` (array)
   Machine-readable supported claims (may be empty). Claims are only meaningful in combination with `verdict`.
   Current claim types include:
-  - `useful_compute_floor` (steps)
-  - `dominant_bottleneck` (e.g. `ALLREDUCE_TAIL`, `CHECKPOINT_IO`)
-  - `integrity` (e.g. `OK` / `ALERT`, plus `contract_ok`)
+  - `useful_compute_floor` (steps). Evidence is based on observed `STEP_END` count only and does **not** prove training correctness.
+  - `dominant_time_component` (labels such as `ALLREDUCE_DOMINANT`, `CHECKPOINT_DOMINANT`).
+  - `integrity` (e.g. `OK` / `ALERT`, plus `contract_ok`).
+
+  Evidence strength for `dominant_time_component` is derived from the number of paired events, not from statistical tail bounds.
 
 - `non_claims` (array)
   Explicit statements of what is *not* supported, as objects like:
   `{ "topic": "...", "reason": "..." }`.
+
+- `diagnostics` (object, optional)
+  Informational details emitted when `verdict=REJECT`. These values are **not claims** and must not be treated as certified.
+
+- `extensions` (object)
+  Reserved for forward-compatible additions. New fields should be placed under `extensions` rather than the top level.
 
 - `obligations` (object)
   Contract obligations:
@@ -57,7 +65,7 @@ The certificate is intentionally **fail-closed**: it prefers `UNDECIDABLE` or `R
   - `step_end_missing_rate` (float)
 
 - `timing` (object)
-  Aggregated durations (milliseconds) used for heuristic bottleneck detection.
+  Aggregated durations (milliseconds) used for heuristic time-component detection.
 
 ## Determinism
 

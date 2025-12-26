@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -15,6 +15,7 @@ TOLERANCE_NS = 5_000_000_000
 OBLIGATION_ORDER = [
     "schema_valid",
     "schema_version_supported",
+    "payload_valid",
     "run_id_consistent",
     "event_id_unique",
     "seq_strictly_increasing",
@@ -66,26 +67,31 @@ def _is_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _validate_payload(event: dict, reject_reasons: List[str]) -> None:
+def _validate_payload(event: dict, reject_reasons: List[str]) -> bool:
+    payload_valid = True
     event_type = event.get("type")
     payload = event.get("payload")
     spec = PAYLOAD_SPECS.get(event_type)
     if spec is None:
         reject_reasons.append(f"unknown_event_type:{event_type}")
-        return
+        return False
     if not isinstance(payload, dict):
         reject_reasons.append(f"payload_not_object event_id={event.get('event_id')}")
-        return
+        return False
     for key, expected_type in spec.items():
         if key not in payload:
             reject_reasons.append(f"payload_missing:{key} event_id={event.get('event_id')}")
+            payload_valid = False
             continue
         value = payload.get(key)
         if expected_type is int:
             if not _is_int(value):
                 reject_reasons.append(f"payload_type:{key} event_id={event.get('event_id')}")
+                payload_valid = False
         elif not isinstance(value, expected_type):
             reject_reasons.append(f"payload_type:{key} event_id={event.get('event_id')}")
+            payload_valid = False
+    return payload_valid
 
 
 def validate_events(events: List[dict], strict: bool) -> ValidationResult:
@@ -98,6 +104,7 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
 
     schema_valid = True
     schema_version_supported = True
+    payload_valid = True
     run_id_consistent = True
     event_id_unique = True
     seq_increasing = True
@@ -132,14 +139,32 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
     allreduce_total_ms = 0
     checkpoint_total_ms = 0
 
+    reject_seen = set()
+    undecidable_seen = set()
+
+    def add_reject(reason: str, dedupe: bool = False) -> None:
+        if dedupe:
+            if reason in reject_seen:
+                return
+            reject_seen.add(reason)
+        reject_reasons.append(reason)
+
+    def add_undecidable(reason: str, dedupe: bool = False) -> None:
+        if dedupe:
+            if reason in undecidable_seen:
+                return
+            undecidable_seen.add(reason)
+        undecidable_reasons.append(reason)
+
     for event in events:
         if validator is not None:
             errors = sorted(validator.iter_errors(event), key=lambda e: e.path)
             if errors:
                 schema_valid = False
-                reject_reasons.append(f"schema_invalid event_id={event.get('event_id')}")
+                add_reject(f"schema_invalid event_id={event.get('event_id')}")
 
-        _validate_payload(event, reject_reasons)
+        if not _validate_payload(event, reject_reasons):
+            payload_valid = False
 
         counts[event.get("type")] = counts.get(event.get("type"), 0) + 1
 
@@ -151,18 +176,18 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
             run_id = current_run_id
         elif current_run_id != run_id:
             run_id_consistent = False
-            reject_reasons.append("run_id_inconsistent")
+            add_reject("run_id_inconsistent", dedupe=True)
 
         schema_version = event.get("schema_version")
         if not isinstance(schema_version, str) or not schema_version.startswith("1."):
             schema_version_supported = False
-            reject_reasons.append("schema_version_unsupported")
+            add_reject("schema_version_unsupported", dedupe=True)
 
         event_id = event.get("event_id")
         if event_id in event_id_seen:
             duplicates_detected = True
             event_id_unique = False
-            reject_reasons.append(f"duplicate_event_id:{event_id}")
+            add_reject(f"duplicate_event_id:{event_id}")
         else:
             event_id_seen[event_id] = event
 
@@ -172,27 +197,27 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
         seq = event.get("seq")
         if not _is_int(seq):
             seq_increasing = False
-            reject_reasons.append(f"seq_not_int event_id={event_id}")
+            add_reject(f"seq_not_int event_id={event_id}")
         else:
             if source_key in last_seq and seq <= last_seq[source_key]:
                 seq_increasing = False
-                reject_reasons.append(f"seq_not_increasing event_id={event_id}")
+                add_reject(f"seq_not_increasing event_id={event_id}")
             last_seq[source_key] = seq
 
         ts = event.get("ts_unix_ns")
         if not _is_int(ts):
             clock_ok = False
-            reject_reasons.append(f"ts_not_int event_id={event_id}")
+            add_reject(f"ts_not_int event_id={event_id}")
         else:
             if source_key in last_ts and ts < last_ts[source_key]:
                 clock_skew_flags += 1
                 delta = last_ts[source_key] - ts
                 if strict:
                     clock_ok = False
-                    reject_reasons.append(f"clock_decrease_strict event_id={event_id}")
+                    add_reject(f"clock_decrease_strict event_id={event_id}")
                 elif delta > TOLERANCE_NS:
                     clock_ok = False
-                    undecidable_reasons.append(
+                    add_undecidable(
                         f"clock_skew_exceeds_tolerance event_id={event_id}"
                     )
             last_ts[source_key] = ts
@@ -204,14 +229,14 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
             step_index = payload.get("step_index")
             if step_index in open_step:
                 pairing_complete = False
-                reject_reasons.append(f"duplicate_step_start:{step_index}")
+                add_reject(f"duplicate_step_start:{step_index}")
             else:
                 open_step[step_index] = event
         elif event_type == "STEP_END":
             step_index = payload.get("step_index")
             if step_index not in open_step:
                 pairing_complete = False
-                reject_reasons.append(f"step_end_without_start:{step_index}")
+                add_reject(f"step_end_without_start:{step_index}")
             else:
                 open_step.pop(step_index)
                 step_pairs += 1
@@ -222,14 +247,14 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
             ckpt_id = payload.get("ckpt_id")
             if ckpt_id in open_ckpt:
                 pairing_complete = False
-                reject_reasons.append(f"duplicate_checkpoint_start:{ckpt_id}")
+                add_reject(f"duplicate_checkpoint_start:{ckpt_id}")
             else:
                 open_ckpt[ckpt_id] = event
         elif event_type == "CHECKPOINT_END":
             ckpt_id = payload.get("ckpt_id")
             if ckpt_id not in open_ckpt:
                 pairing_complete = False
-                reject_reasons.append(f"checkpoint_end_without_start:{ckpt_id}")
+                add_reject(f"checkpoint_end_without_start:{ckpt_id}")
             else:
                 open_ckpt.pop(ckpt_id)
                 checkpoint_pairs += 1
@@ -240,14 +265,14 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
             op_id = payload.get("op_id")
             if op_id in open_allreduce:
                 pairing_complete = False
-                reject_reasons.append(f"duplicate_allreduce_start:{op_id}")
+                add_reject(f"duplicate_allreduce_start:{op_id}")
             else:
                 open_allreduce[op_id] = event
         elif event_type == "ALLREDUCE_END":
             op_id = payload.get("op_id")
             if op_id not in open_allreduce:
                 pairing_complete = False
-                reject_reasons.append(f"allreduce_end_without_start:{op_id}")
+                add_reject(f"allreduce_end_without_start:{op_id}")
             else:
                 open_allreduce.pop(op_id)
                 allreduce_pairs += 1
@@ -263,9 +288,9 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
     if any(count > 0 for count in missing_pairs.values()):
         pairing_complete = False
         if strict:
-            reject_reasons.append("missing_end_event")
+            add_reject("missing_end_event", dedupe=True)
         else:
-            undecidable_reasons.append("missing_end_event")
+            add_undecidable("missing_end_event", dedupe=True)
 
     for event in events:
         if event.get("type") != "LOG_DIGEST_CLAIM":
@@ -276,18 +301,19 @@ def validate_events(events: List[dict], strict: bool) -> ValidationResult:
         target_event = event_id_seen.get(target_id)
         if target_event is None:
             tamper_ok = False
-            reject_reasons.append(f"digest_claim_target_missing:{target_id}")
+            add_reject(f"digest_claim_target_missing:{target_id}")
             continue
         digest = hashlib.sha256(canonical_json_bytes(target_event)).hexdigest()
         if not isinstance(claimed, str) or claimed.lower() != digest:
             tamper_ok = False
-            reject_reasons.append(f"digest_claim_mismatch:{target_id}")
+            add_reject(f"digest_claim_mismatch:{target_id}")
 
     counts["events_total"] = len(events)
 
     obligations_status = {
         "schema_valid": schema_valid,
         "schema_version_supported": schema_version_supported,
+        "payload_valid": payload_valid,
         "run_id_consistent": run_id_consistent,
         "event_id_unique": event_id_unique,
         "seq_strictly_increasing": seq_increasing,

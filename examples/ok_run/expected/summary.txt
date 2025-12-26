@@ -6,8 +6,11 @@ Strict Mode: false
 
 Claims:
 - useful_compute_floor: 5 steps
-- dominant_bottleneck: ALLREDUCE_TAIL (evidence=high)
+- dominant_time_component: ALLREDUCE_DOMINANT (evidence=high)
 - integrity: OK (contract_ok=true)
+
+Reasons:
+- none
 
 Non-claims:
 - none

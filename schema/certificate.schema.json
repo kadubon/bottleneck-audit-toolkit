@@ -13,6 +13,7 @@
     "verdict",
     "claims",
     "non_claims",
+    "extensions",
     "obligations",
     "data_quality",
     "timing",
@@ -76,6 +77,14 @@
           "reason": {"type": "string"}
         }
       }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
     },
     "obligations": {
       "type": "object",

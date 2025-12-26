@@ -5,7 +5,7 @@ from typing import Dict
 
 
 @dataclass
-class BottleneckResult:
+class TimeComponentResult:
     label: str | None
     evidence_strength: str | None
     allreduce_fraction: float
@@ -22,17 +22,17 @@ def _evidence_strength(paired_count: int) -> str:
     return "low"
 
 
-def compute_bottleneck(
+def compute_time_component(
     step_total_ms: int,
     allreduce_total_ms: int,
     checkpoint_total_ms: int,
     allreduce_pairs: int,
     checkpoint_pairs: int,
-) -> BottleneckResult:
+) -> TimeComponentResult:
     known_total_ms = step_total_ms + allreduce_total_ms + checkpoint_total_ms
     paired_total = allreduce_pairs + checkpoint_pairs
     if known_total_ms == 0 or paired_total == 0:
-        return BottleneckResult(
+        return TimeComponentResult(
             label=None,
             evidence_strength=None,
             allreduce_fraction=0.0,
@@ -46,12 +46,12 @@ def compute_bottleneck(
 
     label = None
     if allreduce_fraction >= 0.5:
-        label = "ALLREDUCE_TAIL"
+        label = "ALLREDUCE_DOMINANT"
     elif checkpoint_fraction >= 0.5:
-        label = "CHECKPOINT_IO"
+        label = "CHECKPOINT_DOMINANT"
 
     if label is None:
-        return BottleneckResult(
+        return TimeComponentResult(
             label=None,
             evidence_strength=None,
             allreduce_fraction=allreduce_fraction,
@@ -60,7 +60,7 @@ def compute_bottleneck(
             reason="no dominant fraction",
         )
 
-    return BottleneckResult(
+    return TimeComponentResult(
         label=label,
         evidence_strength=_evidence_strength(paired_total),
         allreduce_fraction=allreduce_fraction,

@@ -2,7 +2,8 @@
   "claims": [
     {
       "evidence": {
-        "step_end_count": 1
+        "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+        "observed_step_end_count": 1
       },
       "type": "useful_compute_floor",
       "unit": "steps",
@@ -13,14 +14,15 @@
         "allreduce_fraction": 0.769231,
         "checkpoint_fraction": 0.0,
         "known_total_ms": 65,
+        "note": "Evidence strength is derived from paired event counts.",
         "paired_counts": {
           "allreduce": 1,
           "checkpoint": 0
         }
       },
       "evidence_strength": "low",
-      "label": "ALLREDUCE_TAIL",
-      "type": "dominant_bottleneck"
+      "label": "ALLREDUCE_DOMINANT",
+      "type": "dominant_time_component"
     },
     {
       "contract_ok": true,
@@ -42,16 +44,23 @@
     "duplicates_detected": false,
     "step_end_missing_rate": 0.0
   },
+  "extensions": {},
   "input_digest": {
     "alg": "sha256",
     "canonicalization": "KEYSORT_UTF8",
     "value": "4fca84368c5aa42025f1aecfcbdd3373e602fa1ccdebfa9591ede5536e6401d5"
   },
-  "non_claims": [],
+  "non_claims": [
+    {
+      "reason": "clock_skew_exceeds_tolerance event_id=cs-003",
+      "topic": "verdict_undecidable"
+    }
+  ],
   "obligations": {
     "satisfied": [
       "schema_valid",
       "schema_version_supported",
+      "payload_valid",
       "run_id_consistent",
       "event_id_unique",
       "seq_strictly_increasing",

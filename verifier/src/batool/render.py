@@ -23,11 +23,11 @@ def render_summary(certificate: dict) -> str:
                 lines.append(
                     f"- useful_compute_floor: {claim.get('value')} {claim.get('unit')}"
                 )
-            elif ctype == "dominant_bottleneck":
+            elif ctype == "dominant_time_component":
                 label = claim.get("label")
                 strength = claim.get("evidence_strength")
                 lines.append(
-                    f"- dominant_bottleneck: {label} (evidence={strength})"
+                    f"- dominant_time_component: {label} (evidence={strength})"
                 )
             elif ctype == "integrity":
                 status = claim.get("status")
@@ -35,6 +35,18 @@ def render_summary(certificate: dict) -> str:
                 lines.append(f"- integrity: {status} (contract_ok={contract_ok})")
             else:
                 lines.append(f"- {ctype}")
+    lines.append("")
+    lines.append("Reasons:")
+    reasons = certificate.get("verdict_reasons", {})
+    reject_reasons = reasons.get("reject", [])
+    undecidable_reasons = reasons.get("undecidable", [])
+    if not reject_reasons and not undecidable_reasons:
+        lines.append("- none")
+    else:
+        for item in reject_reasons:
+            lines.append(f"- reject: {item}")
+        for item in undecidable_reasons:
+            lines.append(f"- undecidable: {item}")
     lines.append("")
     lines.append("Non-claims:")
     non_claims = certificate.get("non_claims", [])

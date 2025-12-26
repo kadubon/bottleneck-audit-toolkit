@@ -28,7 +28,7 @@
   pdftitle={Bottleneck Audit Toolkit: Protocol and Fail-Closed Verifier for Event-Log Certificates},
   pdfauthor={K. Takahashi},
   pdfsubject={Offline verification of telemetry logs with fail-closed certificates},
-  pdfkeywords={event logs, auditability, fail-closed, telemetry contract, bottleneck detection, integrity, reproducibility, deterministic verifier, certificates, JSONL}
+  pdfkeywords={event logs, auditability, fail-closed, telemetry contract, time-component dominance, integrity, reproducibility, deterministic verifier, certificates, JSONL}
 }
 
 % ---------- Title ----------
@@ -48,6 +48,10 @@ under documented validation rules; otherwise the verifier fails closed via \text
 This paper is intentionally lightweight and focuses on the protocol surface (inputs, outputs, and invariants),
 not on re-deriving underlying theories.
 \end{abstract}
+
+\section*{Disclaimer}
+BATool is a research and audit tool, not a security boundary, safety guarantee, or compliance system.
+It is provided without warranty or support, and use is at the operator's risk.
 
 \section{Problem Setting}
 Human review of distributed-training telemetry is costly and frequently dominated by ambiguity:
@@ -111,7 +115,7 @@ The verifier returns one of:
 BATool intentionally defines soundness only at the interface boundary:
 \emph{If a claim appears in \texttt{certificate.json}, then the required evidence was present in the log and passed the verifier's
 schema and invariant checks.}
-BATool does \emph{not} claim completeness (i.e., it does not guarantee that a bottleneck can always be identified),
+BATool does \emph{not} claim completeness (i.e., it does not guarantee that a dominant time component can always be identified),
 and it does not perform causal attribution or root-cause analysis.
 
 \section{Threat Model (Summary)}
@@ -122,7 +126,7 @@ is out of scope without an external trust anchor.
 
 \section{Reference Theory (DOIs)}
 BATool is designed to be compatible with, and motivated by, reference theories on tail-limited training progress,
-integrity under silent data corruption, and multi-constraint bottleneck evidence. The full theoretical development is
+integrity under silent data corruption, and multi-constraint evidence for bottlenecks. The full theoretical development is
 \emph{not} reproduced here; instead we cite the canonical references by DOI:
 
 \begin{itemize}

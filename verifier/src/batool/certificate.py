@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Tuple
 
 from . import __version__
-from .compute import compute_bottleneck, compute_step_end_missing_rate, summarize_counts
+from .compute import compute_time_component, compute_step_end_missing_rate, summarize_counts
 from .digest import compute_input_digest
 from .load import load_events
 from .validate import ValidationResult, validate_events
@@ -16,13 +16,16 @@ def _claim_useful_compute_floor(step_end_count: int) -> dict:
         "type": "useful_compute_floor",
         "value": step_end_count,
         "unit": "steps",
-        "evidence": {"step_end_count": step_end_count},
+        "evidence": {
+            "observed_step_end_count": step_end_count,
+            "note": "Lower bound from observed STEP_END events; not a correctness proof.",
+        },
     }
 
 
-def _claim_dominant_bottleneck(result, allreduce_pairs, checkpoint_pairs) -> dict:
+def _claim_dominant_time_component(result, allreduce_pairs, checkpoint_pairs) -> dict:
     return {
-        "type": "dominant_bottleneck",
+        "type": "dominant_time_component",
         "label": result.label,
         "evidence_strength": result.evidence_strength,
         "basis": {
@@ -33,6 +36,7 @@ def _claim_dominant_bottleneck(result, allreduce_pairs, checkpoint_pairs) -> dic
                 "allreduce": allreduce_pairs,
                 "checkpoint": checkpoint_pairs,
             },
+            "note": "Evidence strength is derived from paired event counts.",
         },
     }
 
@@ -109,7 +113,7 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
             }
         )
 
-    bottleneck = compute_bottleneck(
+    time_component = compute_time_component(
         validation.step_total_ms,
         validation.allreduce_total_ms,
         validation.checkpoint_total_ms,
@@ -117,17 +121,17 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
         validation.checkpoint_pairs,
     )
 
-    bottleneck_undecidable = False
-    if bottleneck.label is not None:
+    time_component_undecidable = False
+    if time_component.label is not None:
         claims.append(
-            _claim_dominant_bottleneck(
-                bottleneck, validation.allreduce_pairs, validation.checkpoint_pairs
+            _claim_dominant_time_component(
+                time_component, validation.allreduce_pairs, validation.checkpoint_pairs
             )
         )
     else:
-        bottleneck_undecidable = True
-        reason = bottleneck.reason or "insufficient data"
-        non_claims.append({"topic": "dominant_bottleneck", "reason": reason})
+        time_component_undecidable = True
+        reason = time_component.reason or "insufficient data"
+        non_claims.append({"topic": "dominant_time_component", "reason": reason})
 
     _add_missing_pair_non_claims(validation.missing_pairs, non_claims)
 
@@ -141,10 +145,14 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
             }
         )
 
+    undecidable_reasons = list(validation.undecidable_reasons)
+    if time_component_undecidable:
+        undecidable_reasons.append("insufficient_data_for_time_component")
+
     if validation.reject_reasons:
         verdict = "REJECT"
     else:
-        undecidable = bool(validation.undecidable_reasons) or bottleneck_undecidable
+        undecidable = bool(undecidable_reasons)
         if undecidable:
             verdict = "UNDECIDABLE"
         elif claims:
@@ -154,13 +162,7 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
 
     claims.append(_claim_integrity(integrity_status, verdict != "REJECT"))
 
-    if verdict == "REJECT":
-        non_claims.append(
-            {
-                "topic": "verifier_reject",
-                "reason": "verification failed; claims are not binding",
-            }
-        )
+    verdict_undecidable = undecidable_reasons if verdict != "REJECT" else []
 
     certificate = {
         "schema_version": "1.0.0",
@@ -171,11 +173,11 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
         "verdict": verdict,
         "verdict_reasons": {
             "reject": validation.reject_reasons,
-            "undecidable": validation.undecidable_reasons
-            + (["insufficient_data_for_bottleneck"] if bottleneck_undecidable else []),
+            "undecidable": verdict_undecidable,
         },
         "claims": claims,
         "non_claims": non_claims,
+        "extensions": {},
         "obligations": {
             "satisfied": validation.obligations_satisfied,
             "violated": validation.obligations_violated,
@@ -188,6 +190,28 @@ def build_certificate(events: list, validation: ValidationResult, strict: bool) 
         },
         "timing": timing,
     }
+
+    if verdict == "UNDECIDABLE":
+        if not verdict_undecidable:
+            non_claims.append(
+                {"topic": "verdict_undecidable", "reason": "unspecified"}
+            )
+        else:
+            for reason in verdict_undecidable:
+                non_claims.append({"topic": "verdict_undecidable", "reason": reason})
+
+    if verdict == "REJECT":
+        certificate["diagnostics"] = {
+            "claims": claims,
+            "note": "Informational only; verification rejected.",
+        }
+        certificate["claims"] = []
+        non_claims.append(
+            {
+                "topic": "verifier_reject",
+                "reason": "verification rejected; diagnostics are informational only",
+            }
+        )
 
     exit_code = 0 if verdict == "VERIFIED" else 1 if verdict == "UNDECIDABLE" else 2
     return certificate, exit_code
