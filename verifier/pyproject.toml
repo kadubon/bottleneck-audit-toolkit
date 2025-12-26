@@ -8,12 +8,21 @@ version = "0.1.0"
 description = "Offline fail-closed verifier for bottleneck audit logs"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
-authors = [{name = "BATool Contributors"}]
+license = {text = "Apache-2.0"}
+authors = [{name = "K. Takahashi"}]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+]
 dependencies = [
   "jsonschema>=4.0.0",
   "typer>=0.9.0"
 ]
+
+[project.urls]
+Repository = "https://github.com/kadubon/bottleneck-audit-toolkit"
 
 [project.optional-dependencies]
 dev = [

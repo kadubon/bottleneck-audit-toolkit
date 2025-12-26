@@ -1,13 +1,11 @@
-````markdown
 # Bottleneck Audit Toolkit (BATool)
 
-BATool is an offline verifier for JSONL event logs. It is designed to **fail closed** under missing, inconsistent, or adversarial telemetry: when evidence is insufficient, it emits `UNDECIDABLE` or `REJECT` rather than guessing.
+BATool is an **offline, fail-closed verifier** for **JSONL event logs**. It emits:
 
-BATool emits:
-- a machine-readable certificate (`certificate.json`)
-- a human-readable one-page summary (`summary.txt`)
+- a deterministic, machine-readable **certificate** (JSON), and
+- a deterministic, human-readable **summary** (text),
 
-Both outputs explicitly separate **claims** (supported by observed data under documented assumptions) from **non-claims** (what is not supported and why), and surface data-quality issues.
+while separating **claims** (supported by the observed log) from **non-claims** (what cannot be supported, and why).
 
 ## License
 
@@ -26,7 +24,7 @@ Use at your own risk.
 uv venv
 uv pip install -e ./verifier
 batool verify --input ./examples/ok_run/events.jsonl --out /tmp/certificate.json --human /tmp/summary.txt
-````
+```
 
 ## Quickstart (pip)
 
@@ -39,16 +37,16 @@ batool verify --input ./examples/ok_run/events.jsonl --out /tmp/certificate.json
 
 ## Verdicts
 
-* `VERIFIED`: no reject/undecidable triggers, and at least one claim is produced.
-* `UNDECIDABLE`: evidence is missing or ambiguous (e.g., missing END events, or clock skew beyond tolerance).
-* `REJECT`: contract violations that prevent certification (e.g., schema violations, inconsistent `run_id`, duplicate `event_id`, tamper mismatch, or strict-mode failures).
+- `VERIFIED`: no reject/undecidable triggers, and at least one claim is made.
+- `UNDECIDABLE`: missing data or ambiguity (for example missing END events or clock skew beyond tolerance).
+- `REJECT`: schema violations, inconsistent run_id, duplicate event_id, tamper mismatch, or strict-mode failures.
 
 ## Claims vs non-claims
 
-* **Claims** are statements explicitly supported by the observed data (given the documented assumptions).
-* **Non-claims** explicitly state what is not supported, and why (e.g., missing events, insufficient coverage, or contradictions).
+- Claims are explicitly supported by the observed data under this tool's validation rules.
+- Non-claims explain what could not be supported, and why.
 
-BATool does **not** perform root-cause analysis (RCA) or causal attribution. It produces certificates about what can be supported by the provided telemetry, and it fails closed otherwise.
+This tool does **not** infer causality. It prefers `UNDECIDABLE` / `REJECT` over guessing.
 
 ## Strict mode
 
@@ -66,18 +64,14 @@ Claims:
 - useful_compute_floor: 5 steps
 - dominant_bottleneck: ALLREDUCE_TAIL (evidence=high)
 - integrity: OK (contract_ok=true)
-```
 
-## Documentation
+Non-claims:
+- none
+```
 
 See `docs/` for:
 
-* certificate format (`docs/CERTIFICATE_FORMAT.md`)
-* threat model (`docs/THREAT_MODEL.md`)
-* versioning (`docs/VERSIONING.md`)
-* reproducibility steps (`docs/REPRODUCIBILITY.md`)
-
-```
-::contentReference[oaicite:0]{index=0}
-```
-
+- certificate format (`docs/CERTIFICATE_FORMAT.md`)
+- threat model (`docs/THREAT_MODEL.md`)
+- versioning (`docs/VERSIONING.md`)
+- reproducibility steps (`docs/REPRODUCIBILITY.md`)

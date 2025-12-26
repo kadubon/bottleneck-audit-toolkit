@@ -8,6 +8,11 @@ from .certificate import verify_file
 
 app = typer.Typer(add_completion=False)
 
+@app.callback()
+def main() -> None:
+    """BATool command line interface."""
+    return
+
 
 @app.command()
 def verify(
