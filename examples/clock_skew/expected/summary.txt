@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: UNDECIDABLE
+Run ID: run-clock-001
+Input Digest (sha256, KEYSORT_UTF8): 4fca84368c5aa42025f1aecfcbdd3373e602fa1ccdebfa9591ede5536e6401d5
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 1 steps
+- dominant_bottleneck: ALLREDUCE_TAIL (evidence=low)
+- integrity: OK (contract_ok=true)
+
+Non-claims:
+- none
+
+Obligations Violated:
+- clock_monotonic_with_tolerance
+
+Data Quality:
+- events_total: 6
+- step_start: 1
+- step_end: 1
+- allreduce_pairs: 1
+- checkpoint_pairs: 0
+- duplicates_detected: false
+- clock_skew_flags: 1
+- step_end_missing_rate: 0.0
+

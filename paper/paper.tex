@@ -1,0 +1,150 @@
+% SPDX-License-Identifier: CC-BY-4.0
+% Copyright (c) 2025 K. Takahashi
+% This LaTeX source is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+% You are free to share and adapt this material for any purpose, even commercially, as long as attribution is given.
+
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Typography / machine readability ----------
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Unicode mapping (best-effort; compile-safe)
+\IfFileExists{glyphtounicode.tex}{\input{glyphtounicode.tex}\pdfgentounicode=1}{}
+
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+
+% ---------- Links / refs ----------
+\usepackage{url}
+\urlstyle{same}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Bottleneck Audit Toolkit: Protocol and Fail-Closed Verifier for Event-Log Certificates},
+  pdfauthor={K. Takahashi},
+  pdfsubject={Offline verification of telemetry logs with fail-closed certificates},
+  pdfkeywords={event logs, auditability, fail-closed, telemetry contract, bottleneck detection, integrity, reproducibility, deterministic verifier, certificates, JSONL}
+}
+
+% ---------- Title ----------
+\title{Bottleneck Audit Toolkit (BATool):\\Protocol and Fail-Closed Verifier for Event-Log Certificates}
+\author{K.\ Takahashi}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe \emph{BATool}, an offline verifier that converts JSONL event logs into (i) a deterministic,
+machine-readable certificate and (ii) a deterministic, human-readable one-page summary.
+The design goal is to reduce human friction in performance and integrity reviews by making
+the boundary of what can be asserted explicit: claims are emitted only when supported by the observed telemetry
+under documented validation rules; otherwise the verifier fails closed via \texttt{UNDECIDABLE} or \texttt{REJECT}.
+This paper is intentionally lightweight and focuses on the protocol surface (inputs, outputs, and invariants),
+not on re-deriving underlying theories.
+\end{abstract}
+
+\section{Problem Setting}
+Human review of distributed-training telemetry is costly and frequently dominated by ambiguity:
+logs are incomplete, timestamps drift, events duplicate, and integrity signals may be subtle.
+In this environment, a tool that ``fills gaps'' with plausible inference can be operationally dangerous,
+because it creates overconfident narratives in place of auditable statements.
+
+BATool aims to change the default from narrative to certificate:
+it produces a structured artifact that (a) separates what is supported from what is not,
+(b) records why certain conclusions are \texttt{UNDECIDABLE} or \texttt{REJECT},
+and (c) remains stable and reproducible.
+
+\section{Repository Artifacts}
+The repository is organized as a protocol plus implementation:
+\begin{itemize}
+  \item \texttt{schema/}: JSON Schemas for input events and output certificates.
+  \item \texttt{verifier/}: Offline CLI verifier that validates invariants, computes digests, and emits certificates.
+  \item \texttt{examples/}: Fault-injected example logs (missingness, clock skew, duplication, tampering claims, integrity alerts) with golden outputs.
+  \item \texttt{docs/}: Certificate format, threat model, versioning, reproducibility steps.
+\end{itemize}
+The authoritative output is the JSON certificate; the summary text is derived for quick human review.
+
+\section{Protocol Overview}
+\subsection{Inputs}
+BATool consumes JSONL (one JSON object per line) with a minimal event schema:
+\begin{itemize}
+  \item Identifiers: \texttt{run\_id}, \texttt{event\_id}
+  \item Ordering and timing: \texttt{seq}, \texttt{ts\_unix\_ns}
+  \item Source identity: \texttt{source.host}, \texttt{source.process}, \texttt{source.device}
+  \item Type-tagged payload: \texttt{type}, \texttt{payload}
+\end{itemize}
+The verifier enforces schema validity plus additional invariants (uniqueness, pairing, monotonicity policies).
+
+\subsection{Deterministic digest}
+The verifier computes an input digest over canonicalized events (documented in \texttt{docs/CERTIFICATE\_FORMAT.md}).
+The intent is auditability: the certificate can be tied to a specific log instance without relying on external context.
+
+\subsection{Outputs}
+BATool emits:
+\begin{itemize}
+  \item \texttt{certificate.json}: machine-readable, deterministic, intended for downstream automation.
+  \item \texttt{summary.txt}: human-readable, deterministic, intended for meetings and quick review.
+\end{itemize}
+
+\section{Claims, Non-Claims, and Soundness Boundary}
+BATool produces two kinds of statements:
+\begin{itemize}
+  \item \textbf{Claims:} assertions supported by the observed telemetry under the documented validation rules.
+  \item \textbf{Non-claims:} explicit statements of what is not supported, and why (missingness, ambiguity, contradiction).
+\end{itemize}
+
+\subsection{Verdicts}
+The verifier returns one of:
+\begin{itemize}
+  \item \texttt{VERIFIED}: no reject/undecidable triggers, and at least one claim is produced.
+  \item \texttt{UNDECIDABLE}: evidence is missing or ambiguous; the verifier refuses to guess.
+  \item \texttt{REJECT}: hard contract violations prevent certification (e.g., duplicate identifiers, impossible pairing, tamper mismatch).
+\end{itemize}
+
+\subsection{Soundness at the interface}
+BATool intentionally defines soundness only at the interface boundary:
+\emph{If a claim appears in \texttt{certificate.json}, then the required evidence was present in the log and passed the verifier's
+schema and invariant checks.}
+BATool does \emph{not} claim completeness (i.e., it does not guarantee that a bottleneck can always be identified),
+and it does not perform causal attribution or root-cause analysis.
+
+\section{Threat Model (Summary)}
+BATool assumes logs may be incomplete, duplicated, and mildly time-disordered (within a documented tolerance).
+It can detect certain integrity violations only when a detectable inconsistency exists (e.g., explicit digest-claim mismatch).
+The threat model is documented in \texttt{docs/THREAT\_MODEL.md}; importantly, end-to-end authenticity of the entire log
+is out of scope without an external trust anchor.
+
+\section{Reference Theory (DOIs)}
+BATool is designed to be compatible with, and motivated by, reference theories on tail-limited training progress,
+integrity under silent data corruption, and multi-constraint bottleneck evidence. The full theoretical development is
+\emph{not} reproduced here; instead we cite the canonical references by DOI:
+
+\begin{itemize}
+  \item TLUC: \href{https://doi.org/10.5281/zenodo.18051330}{doi:10.5281/zenodo.18051330}
+  \item SDC: \href{https://doi.org/10.5281/zenodo.18050287}{doi:10.5281/zenodo.18050287}
+  \item MCCBE: \href{https://doi.org/10.5281/zenodo.18057956}{doi:10.5281/zenodo.18057956}
+\end{itemize}
+
+If you use BATool in conjunction with these theories, cite the above DOIs as appropriate.
+
+\section{Limitations and Non-Goals}
+BATool does not:
+\begin{itemize}
+  \item infer causality or perform root-cause analysis,
+  \item guarantee detection of a fully fabricated-but-consistent log,
+  \item provide secure key management, signatures, or hardware roots of trust.
+\end{itemize}
+Its purpose is narrower and operationally oriented: provide deterministic, fail-closed certificates of what can be supported
+by the given telemetry under explicit validation rules.
+
+\section*{License Note}
+The TeX source for this paper is licensed under CC BY 4.0 (see header). Code and tooling in the repository are licensed under Apache-2.0 (see \texttt{LICENSE}).
+
+
+\end{document}

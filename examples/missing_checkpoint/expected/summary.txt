@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: UNDECIDABLE
+Run ID: run-missing-001
+Input Digest (sha256, KEYSORT_UTF8): 0b0c77004c0e5eeba75bb55a5d0374bee7595c5b387ddc85a0f2f8da1acad798
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 2 steps
+- integrity: OK (contract_ok=true)
+
+Non-claims:
+- dominant_bottleneck: insufficient paired durations
+- checkpoint_pairing: missing CHECKPOINT_END for 1 checkpoint(s)
+
+Obligations Violated:
+- pairing_complete
+
+Data Quality:
+- events_total: 7
+- step_start: 2
+- step_end: 2
+- allreduce_pairs: 0
+- checkpoint_pairs: 0
+- duplicates_detected: false
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+

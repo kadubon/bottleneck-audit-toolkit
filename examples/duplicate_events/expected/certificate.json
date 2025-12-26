@@ -1,0 +1,81 @@
+{
+  "claims": [
+    {
+      "evidence": {
+        "step_end_count": 1
+      },
+      "type": "useful_compute_floor",
+      "unit": "steps",
+      "value": 1
+    },
+    {
+      "contract_ok": false,
+      "status": "OK",
+      "type": "integrity"
+    }
+  ],
+  "data_quality": {
+    "clock_skew_flags": 0,
+    "counts": {
+      "POWER_SAMPLE": 1,
+      "RUN_END": 1,
+      "RUN_START": 1,
+      "STEP_END": 1,
+      "STEP_START": 1,
+      "events_total": 5
+    },
+    "duplicates_detected": true,
+    "step_end_missing_rate": 0.0
+  },
+  "input_digest": {
+    "alg": "sha256",
+    "canonicalization": "KEYSORT_UTF8",
+    "value": "0318f9e3cf8789f17a9c725bd51a9095e25c395204dfd5f2f99e0c78adcf5924"
+  },
+  "non_claims": [
+    {
+      "reason": "insufficient paired durations",
+      "topic": "dominant_bottleneck"
+    },
+    {
+      "reason": "verification failed; claims are not binding",
+      "topic": "verifier_reject"
+    }
+  ],
+  "obligations": {
+    "satisfied": [
+      "schema_valid",
+      "schema_version_supported",
+      "run_id_consistent",
+      "seq_strictly_increasing",
+      "clock_monotonic_with_tolerance",
+      "pairing_complete",
+      "tamper_checks_passed"
+    ],
+    "violated": [
+      "event_id_unique"
+    ]
+  },
+  "run_id": "run-dup-001",
+  "schema_version": "1.0.0",
+  "strict_mode": false,
+  "timing": {
+    "allreduce_total_ms": 0,
+    "checkpoint_total_ms": 0,
+    "known_total_ms": 10,
+    "step_total_ms": 10
+  },
+  "tool": {
+    "name": "batool",
+    "version": "0.1.0"
+  },
+  "verdict": "REJECT",
+  "verdict_reasons": {
+    "reject": [
+      "duplicate_event_id:dup-002"
+    ],
+    "undecidable": [
+      "insufficient_data_for_bottleneck"
+    ]
+  }
+}

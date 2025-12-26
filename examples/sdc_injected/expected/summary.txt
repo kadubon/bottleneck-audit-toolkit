@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: VERIFIED
+Run ID: run-sdc-001
+Input Digest (sha256, KEYSORT_UTF8): d1cc1d0d8c046ab9b86e05d7d83c392251b5e47e5ab87475b394a299c97425d4
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 3 steps
+- dominant_bottleneck: ALLREDUCE_TAIL (evidence=high)
+- integrity: ALERT (contract_ok=true)
+
+Non-claims:
+- usefulness_under_integrity_alert: integrity alerts present; interpret claims with caution
+
+Obligations Violated:
+- none
+
+Data Quality:
+- events_total: 29
+- step_start: 3
+- step_end: 3
+- allreduce_pairs: 10
+- checkpoint_pairs: 0
+- duplicates_detected: false
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+

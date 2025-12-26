@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "batool"
+version = "0.1.0"
+description = "Offline fail-closed verifier for bottleneck audit logs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "BATool Contributors"}]
+dependencies = [
+  "jsonschema>=4.0.0",
+  "typer>=0.9.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0.0"
+]
+
+[project.scripts]
+batool = "batool.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["batool"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

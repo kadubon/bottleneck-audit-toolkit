@@ -1,0 +1,80 @@
+{
+  "claims": [
+    {
+      "evidence": {
+        "step_end_count": 2
+      },
+      "type": "useful_compute_floor",
+      "unit": "steps",
+      "value": 2
+    },
+    {
+      "contract_ok": true,
+      "status": "OK",
+      "type": "integrity"
+    }
+  ],
+  "data_quality": {
+    "clock_skew_flags": 0,
+    "counts": {
+      "CHECKPOINT_START": 1,
+      "RUN_END": 1,
+      "RUN_START": 1,
+      "STEP_END": 2,
+      "STEP_START": 2,
+      "events_total": 7
+    },
+    "duplicates_detected": false,
+    "step_end_missing_rate": 0.0
+  },
+  "input_digest": {
+    "alg": "sha256",
+    "canonicalization": "KEYSORT_UTF8",
+    "value": "0b0c77004c0e5eeba75bb55a5d0374bee7595c5b387ddc85a0f2f8da1acad798"
+  },
+  "non_claims": [
+    {
+      "reason": "insufficient paired durations",
+      "topic": "dominant_bottleneck"
+    },
+    {
+      "reason": "missing CHECKPOINT_END for 1 checkpoint(s)",
+      "topic": "checkpoint_pairing"
+    }
+  ],
+  "obligations": {
+    "satisfied": [
+      "schema_valid",
+      "schema_version_supported",
+      "run_id_consistent",
+      "event_id_unique",
+      "seq_strictly_increasing",
+      "clock_monotonic_with_tolerance",
+      "tamper_checks_passed"
+    ],
+    "violated": [
+      "pairing_complete"
+    ]
+  },
+  "run_id": "run-missing-001",
+  "schema_version": "1.0.0",
+  "strict_mode": false,
+  "timing": {
+    "allreduce_total_ms": 0,
+    "checkpoint_total_ms": 0,
+    "known_total_ms": 40,
+    "step_total_ms": 40
+  },
+  "tool": {
+    "name": "batool",
+    "version": "0.1.0"
+  },
+  "verdict": "UNDECIDABLE",
+  "verdict_reasons": {
+    "reject": [],
+    "undecidable": [
+      "missing_end_event",
+      "insufficient_data_for_bottleneck"
+    ]
+  }
+}

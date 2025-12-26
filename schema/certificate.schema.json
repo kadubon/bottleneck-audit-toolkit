@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/batool/certificate.schema.json",
+  "title": "BATool Certificate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "input_digest",
+    "run_id",
+    "strict_mode",
+    "verdict",
+    "claims",
+    "non_claims",
+    "obligations",
+    "data_quality",
+    "timing",
+    "verdict_reasons"
+  ],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "input_digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "canonicalization", "value"],
+      "properties": {
+        "alg": {"type": "string"},
+        "canonicalization": {"type": "string"},
+        "value": {"type": "string"}
+      }
+    },
+    "run_id": {"type": "string"},
+    "strict_mode": {"type": "boolean"},
+    "verdict": {
+      "type": "string",
+      "enum": ["VERIFIED", "UNDECIDABLE", "REJECT"]
+    },
+    "verdict_reasons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reject", "undecidable"],
+      "properties": {
+        "reject": {"type": "array", "items": {"type": "string"}},
+        "undecidable": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": true,
+        "properties": {
+          "type": {"type": "string"}
+        }
+      }
+    },
+    "non_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic", "reason"],
+        "additionalProperties": true,
+        "properties": {
+          "topic": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "obligations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["satisfied", "violated"],
+      "properties": {
+        "satisfied": {"type": "array", "items": {"type": "string"}},
+        "violated": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["counts", "step_end_missing_rate", "duplicates_detected", "clock_skew_flags"],
+      "properties": {
+        "counts": {"type": "object"},
+        "step_end_missing_rate": {"type": "number"},
+        "duplicates_detected": {"type": "boolean"},
+        "clock_skew_flags": {"type": "integer"}
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_total_ms", "allreduce_total_ms", "checkpoint_total_ms", "known_total_ms"],
+      "properties": {
+        "step_total_ms": {"type": "integer"},
+        "allreduce_total_ms": {"type": "integer"},
+        "checkpoint_total_ms": {"type": "integer"},
+        "known_total_ms": {"type": "integer"}
+      }
+    }
+  }
+}

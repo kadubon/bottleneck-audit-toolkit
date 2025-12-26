@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-example",
+  "event_id": "evt-001",
+  "seq": 1,
+  "ts_unix_ns": 1000000000,
+  "source": {
+    "host": "host-a",
+    "process": "proc-1",
+    "device": "gpu-0"
+  },
+  "type": "RUN_START",
+  "payload": {}
+}

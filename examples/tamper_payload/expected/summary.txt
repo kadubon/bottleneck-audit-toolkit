@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: REJECT
+Run ID: run-tamper-001
+Input Digest (sha256, KEYSORT_UTF8): e130f784f3fe9542dbe135172b1f051b9363f1f036f822bd699ecc0736911b53
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 1 steps
+- integrity: OK (contract_ok=false)
+
+Non-claims:
+- dominant_bottleneck: insufficient paired durations
+- verifier_reject: verification failed; claims are not binding
+
+Obligations Violated:
+- tamper_checks_passed
+
+Data Quality:
+- events_total: 5
+- step_start: 1
+- step_end: 1
+- allreduce_pairs: 0
+- checkpoint_pairs: 0
+- duplicates_detected: false
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+

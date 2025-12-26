@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: Bottleneck Audit Toolkit (BATool)
+message: If you use this software, please cite it using this metadata.
+type: software
+authors:
+  - family-names: Takahashi
+    given-names: K.
+version: 0.1.0
+date-released: 2025-12-26
+repository-code: https://github.com/kadubon/bottleneck-audit-toolkit
+license: Apache-2.0
+

@@ -1,0 +1,84 @@
+{
+  "claims": [
+    {
+      "evidence": {
+        "step_end_count": 5
+      },
+      "type": "useful_compute_floor",
+      "unit": "steps",
+      "value": 5
+    },
+    {
+      "basis": {
+        "allreduce_fraction": 0.884956,
+        "checkpoint_fraction": 0.070796,
+        "known_total_ms": 1130,
+        "paired_counts": {
+          "allreduce": 10,
+          "checkpoint": 1
+        }
+      },
+      "evidence_strength": "high",
+      "label": "ALLREDUCE_TAIL",
+      "type": "dominant_bottleneck"
+    },
+    {
+      "contract_ok": true,
+      "status": "OK",
+      "type": "integrity"
+    }
+  ],
+  "data_quality": {
+    "clock_skew_flags": 0,
+    "counts": {
+      "ALLREDUCE_END": 10,
+      "ALLREDUCE_START": 10,
+      "CHECKPOINT_END": 1,
+      "CHECKPOINT_START": 1,
+      "RUN_END": 1,
+      "RUN_START": 1,
+      "STEP_END": 5,
+      "STEP_START": 5,
+      "events_total": 34
+    },
+    "duplicates_detected": false,
+    "step_end_missing_rate": 0.0
+  },
+  "input_digest": {
+    "alg": "sha256",
+    "canonicalization": "KEYSORT_UTF8",
+    "value": "ee8b4b0b223a5bd9dd6002d4b0abe075cae9b6f8e38517c790964188bbe5310c"
+  },
+  "non_claims": [],
+  "obligations": {
+    "satisfied": [
+      "schema_valid",
+      "schema_version_supported",
+      "run_id_consistent",
+      "event_id_unique",
+      "seq_strictly_increasing",
+      "clock_monotonic_with_tolerance",
+      "pairing_complete",
+      "tamper_checks_passed"
+    ],
+    "violated": []
+  },
+  "run_id": "run-ok-001",
+  "schema_version": "1.0.0",
+  "strict_mode": false,
+  "timing": {
+    "allreduce_total_ms": 1000,
+    "checkpoint_total_ms": 80,
+    "known_total_ms": 1130,
+    "step_total_ms": 50
+  },
+  "tool": {
+    "name": "batool",
+    "version": "0.1.0"
+  },
+  "verdict": "VERIFIED",
+  "verdict_reasons": {
+    "reject": [],
+    "undecidable": []
+  }
+}

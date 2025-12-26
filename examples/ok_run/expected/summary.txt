@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: VERIFIED
+Run ID: run-ok-001
+Input Digest (sha256, KEYSORT_UTF8): ee8b4b0b223a5bd9dd6002d4b0abe075cae9b6f8e38517c790964188bbe5310c
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 5 steps
+- dominant_bottleneck: ALLREDUCE_TAIL (evidence=high)
+- integrity: OK (contract_ok=true)
+
+Non-claims:
+- none
+
+Obligations Violated:
+- none
+
+Data Quality:
+- events_total: 34
+- step_start: 5
+- step_end: 5
+- allreduce_pairs: 10
+- checkpoint_pairs: 1
+- duplicates_detected: false
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+

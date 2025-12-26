@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "tool": {
+    "name": "batool",
+    "version": "0.1.0"
+  },
+  "input_digest": {
+    "alg": "sha256",
+    "canonicalization": "KEYSORT_UTF8",
+    "value": "0123456789abcdef"
+  },
+  "run_id": "run-example",
+  "strict_mode": false,
+  "verdict": "UNDECIDABLE",
+  "verdict_reasons": {
+    "reject": [],
+    "undecidable": ["insufficient_data_for_bottleneck"]
+  },
+  "claims": [],
+  "non_claims": [
+    {
+      "topic": "dominant_bottleneck",
+      "reason": "insufficient paired durations"
+    }
+  ],
+  "obligations": {
+    "satisfied": ["schema_valid"],
+    "violated": []
+  },
+  "data_quality": {
+    "counts": {
+      "events_total": 1
+    },
+    "step_end_missing_rate": 0,
+    "duplicates_detected": false,
+    "clock_skew_flags": 0
+  },
+  "timing": {
+    "step_total_ms": 0,
+    "allreduce_total_ms": 0,
+    "checkpoint_total_ms": 0,
+    "known_total_ms": 0
+  }
+}

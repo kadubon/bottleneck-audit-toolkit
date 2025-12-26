@@ -1,0 +1,7 @@
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-001","seq":1,"ts_unix_ns":2000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"RUN_START","payload":{}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-002","seq":2,"ts_unix_ns":3000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"STEP_START","payload":{"step_index":1}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-003","seq":3,"ts_unix_ns":4000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"STEP_END","payload":{"step_index":1,"duration_ms":20}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-004","seq":4,"ts_unix_ns":5000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"STEP_START","payload":{"step_index":2}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-005","seq":5,"ts_unix_ns":6000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"STEP_END","payload":{"step_index":2,"duration_ms":20}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-006","seq":6,"ts_unix_ns":7000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"CHECKPOINT_START","payload":{"ckpt_id":"ckpt-1"}}
+{"schema_version":"1.0.0","run_id":"run-missing-001","event_id":"mc-007","seq":7,"ts_unix_ns":8000000000,"source":{"host":"host-a","process":"proc-1","device":"gpu-0"},"type":"RUN_END","payload":{}}

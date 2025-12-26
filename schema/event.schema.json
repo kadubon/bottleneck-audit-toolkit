@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/batool/event.schema.json",
+  "title": "BATool Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "event_id",
+    "seq",
+    "ts_unix_ns",
+    "source",
+    "type",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer"
+    },
+    "ts_unix_ns": {
+      "type": "integer"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "process", "device"],
+      "properties": {
+        "host": {"type": "string"},
+        "process": {"type": "string"},
+        "device": {"type": "string"}
+      }
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "RUN_START",
+        "RUN_END",
+        "STEP_START",
+        "STEP_END",
+        "ALLREDUCE_START",
+        "ALLREDUCE_END",
+        "CHECKPOINT_START",
+        "CHECKPOINT_END",
+        "POWER_SAMPLE",
+        "INTEGRITY_ALERT",
+        "LOG_DIGEST_CLAIM"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

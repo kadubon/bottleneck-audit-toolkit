@@ -1,0 +1,27 @@
+BATool Verification Summary
+Verdict: REJECT
+Run ID: run-dup-001
+Input Digest (sha256, KEYSORT_UTF8): 0318f9e3cf8789f17a9c725bd51a9095e25c395204dfd5f2f99e0c78adcf5924
+Strict Mode: false
+
+Claims:
+- useful_compute_floor: 1 steps
+- integrity: OK (contract_ok=false)
+
+Non-claims:
+- dominant_bottleneck: insufficient paired durations
+- verifier_reject: verification failed; claims are not binding
+
+Obligations Violated:
+- event_id_unique
+
+Data Quality:
+- events_total: 5
+- step_start: 1
+- step_end: 1
+- allreduce_pairs: 0
+- checkpoint_pairs: 0
+- duplicates_detected: true
+- clock_skew_flags: 0
+- step_end_missing_rate: 0.0
+
